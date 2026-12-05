@@ -9,6 +9,7 @@ Standard library only. Run: python3 migration_wave_planner.py
 from dataclasses import dataclass
 
 MONTHS = 6
+BUDGET_WEEKS = 26  # 6 months is about 26 weeks; the plan must leave slack
 WAVE_WEEKS = 3
 TEAM_CAPACITY_PER_WAVE = 70  # servers the migration team can move per wave
 
@@ -72,13 +73,13 @@ def main():
     fleet = sample_fleet()
     waves = plan_waves(fleet)
     total_weeks = len(waves) * WAVE_WEEKS
-    print(f"servers={len(fleet)} waves={len(waves)} weeks={total_weeks} budget_weeks={MONTHS * 4}")
+    print(f"servers={len(fleet)} waves={len(waves)} weeks={total_weeks} budget_weeks={BUDGET_WEEKS} slack_weeks={BUDGET_WEEKS - total_weeks}")
     for i, w in enumerate(waves, 1):
         avg = round(sum(readiness(s) for s in w) / len(w), 1)
         print(f"wave {i}: {len(w)} servers, avg readiness {avg}")
     assert len(fleet) == 500
     assert sum(len(w) for w in waves) == 500
-    assert total_weeks <= MONTHS * 4, "plan misses the 6 month deadline"
+    assert total_weeks <= BUDGET_WEEKS, "plan misses the 6 month deadline"
     # dependency check: db-core (wave of first placement) before crm/billing/analytics
     first_wave = {}
     for i, w in enumerate(waves, 1):
