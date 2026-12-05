@@ -1,0 +1,7 @@
+pagerduty: [page] cpu_high value=0.92 labels={'host': 'web-1'}
+pagerduty: [page] error_rate_high value=0.09 labels={'host': 'web-1'}
+slack: [ticket] latency_warn value=950.0 labels={'host': 'web-1'}
+alerts_fired=3 active=3
+dedup_check=0 new alerts on re-evaluation while firing
+cooldown_check=cpu_high stayed quiet inside the 900s dedup window after resolving
+OK: only web-1 breached all three rules, web-2 stayed quiet
