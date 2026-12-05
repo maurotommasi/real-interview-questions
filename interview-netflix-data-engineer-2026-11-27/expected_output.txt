@@ -1,0 +1,4 @@
+u1 filmA session=1 start=20:00:00 end=20:20:00 watch_sec=1200 completed=False
+u1 filmA session=2 start=21:05:00 end=21:25:00 watch_sec=3400 completed=True
+u2 filmB session=1 start=20:00:00 end=20:05:00 watch_sec=300 completed=False
+OK: 3 sessions, dedup applied, session numbers and completion flags correct

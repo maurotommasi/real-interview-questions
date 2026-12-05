@@ -32,6 +32,7 @@ class PlayEvent:
 class Session:
     user_id: str
     content_id: str
+    session_seq: int
     start: datetime
     end: datetime
     watch_sec: int
@@ -39,20 +40,29 @@ class Session:
 
 
 def dedup(events):
-    """Keep one event per user, content, timestamp and type.
+    """Remove exact duplicate events, and sort the rest.
 
     Late and duplicate delivery is normal in playback pipelines, so the
-    first step is always an idempotent dedup on the natural key.
+    first step is always an idempotent dedup. An exact duplicate matches
+    on every field: user, content, timestamp, type, playback position
+    and runtime. That is the same rule the SQL applies with SELECT
+    DISTINCT over all columns, so the Python and the SQL remove exactly
+    the same rows. Two events that share user, content, timestamp and
+    type but report a different position are not duplicates; they are a
+    data conflict, and keeping both makes the conflict visible instead
+    of silently picking one.
     """
     seen = {}
     for e in events:
-        seen[(e.user_id, e.content_id, e.ts, e.event_type)] = e
+        seen[(e.user_id, e.content_id, e.ts, e.event_type,
+              e.position_sec, e.runtime_sec)] = e
     return sorted(seen.values(), key=lambda e: (e.user_id, e.content_id, e.ts))
 
 
 def sessionize(events):
     """Group deduped events into sessions with a 30 minute gap rule."""
     sessions = []
+    seq = {}  # (user, content) -> last session sequence number used
     cur = None  # (user, content, start, last_ts, max_position, runtime)
     for e in dedup(events):
         new = (
@@ -63,19 +73,21 @@ def sessionize(events):
         )
         if new:
             if cur is not None:
-                sessions.append(_close(cur))
+                sessions.append(_close(cur, seq))
+            key = (e.user_id, e.content_id)
+            seq[key] = seq.get(key, 0) + 1
             cur = (e.user_id, e.content_id, e.ts, e.ts, e.position_sec, e.runtime_sec)
         else:
             cur = (cur[0], cur[1], cur[2], e.ts,
                    max(cur[4], e.position_sec), cur[5])
     if cur is not None:
-        sessions.append(_close(cur))
+        sessions.append(_close(cur, seq))
     return sessions
 
 
-def _close(cur):
+def _close(cur, seq):
     user, content, start, end, max_pos, runtime = cur
-    return Session(user, content, start, end, max_pos,
+    return Session(user, content, seq[(user, content)], start, end, max_pos,
                    runtime > 0 and max_pos >= COMPLETE_RATIO * runtime)
 
 
@@ -100,17 +112,18 @@ def demo_events():
 def main():
     sessions = sessionize(demo_events())
     for s in sessions:
-        print(f"{s.user_id} {s.content_id} start={s.start.time()} "
+        print(f"{s.user_id} {s.content_id} session={s.session_seq} start={s.start.time()} "
               f"end={s.end.time()} watch_sec={s.watch_sec} "
               f"completed={s.completed}")
     # Verified expectations: u1 gets 2 sessions (gap over 30 min splits),
     # the second is completed (3400 of 3600 sec is over 90 percent).
     # u2 gets 1 session, not completed.
     assert len(sessions) == 3, sessions
+    assert [s.session_seq for s in sessions] == [1, 2, 1], sessions
     assert sessions[0].completed is False
     assert sessions[1].completed is True
     assert sessions[2].completed is False
-    print("OK: 3 sessions, dedup applied, completion flags correct")
+    print("OK: 3 sessions, dedup applied, session numbers and completion flags correct")
 
 
 if __name__ == "__main__":
