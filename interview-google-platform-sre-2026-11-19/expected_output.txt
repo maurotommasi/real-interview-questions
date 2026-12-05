@@ -1,0 +1,5 @@
+demo: sending normal traffic for checkout
+demo: error burst, alert should fire within one eval cycle
+ALERT PAGE: high_error_rate value=100.0 threshold=50
+demo: query last 5 minutes of http_requests: {'sum': 600.0, 'count': 5, 'avg': 120.0, 'p95': 120}
+demo: forbidden label check: (0, 'label user_id is not allowed in metrics')

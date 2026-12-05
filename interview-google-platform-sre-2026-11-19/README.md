@@ -41,7 +41,12 @@ curl -s localhost:9090/health
   disk buffer on every host agent.
 - **Tiered storage**: raw samples are folded by a compactor into 1 minute
   and 1 hour aggregates (downsampling): 7 days full resolution, 30 days
-  at 1 minute, 13 months at 1 hour in the full design.
+  at 1 minute, about 13 months at 1 hour. The compactor also runs a
+  retention sweep that deletes expired aggregates, so storage stays
+  bounded. Queries return sum, count, average and an exact p95 over the
+  raw samples in the window; the `latency_p95_high` rule reads that p95.
+  In the full design, latency metrics also store histogram buckets so a
+  percentile stays computable after folding.
 - **Separate alert path**: the alert engine is its own thread with its
   own state. It evaluates rules on aggregates every `EVAL_INTERVAL_S`
   seconds (2 in this demo, 30 in production) and never shares a lock or

@@ -29,6 +29,8 @@ ALLOWED_LABELS = {"service", "region", "route", "status", "version",
                   "instance"}
 SERIES_QUOTA_PER_SERVICE = 10000     # new series a service may create
 RAW_RETENTION_S = 7 * 24 * 3600      # full resolution kept 7 days
+MIN1_RETENTION_S = 30 * 24 * 3600    # 1 minute aggregates kept 30 days
+HOUR1_RETENTION_S = 395 * 24 * 3600   # 1 hour aggregates kept about 13 months
 EVAL_INTERVAL_S = 2                  # demo value; production uses 30 s
 
 # Alert rules: evaluated on aggregates, never on the query path.
@@ -38,7 +40,7 @@ RULES = [
      "op": "sum_above", "severity": "page"},
     {"name": "latency_p95_high", "metric": "request_latency_ms",
      "service": "checkout", "window_s": 120, "threshold": 800,
-     "op": "avg_above", "severity": "ticket"},
+     "op": "p95_above", "severity": "ticket"},
 ]
 
 def series_key(metric, labels):
@@ -69,6 +71,8 @@ class Store:
             for key, samples in self.raw.items():
                 keep = []
                 for ts, value in samples:
+                    if ts < now - RAW_RETENTION_S:
+                        continue           # past full resolution retention
                     if ts < now - 60:      # older than a minute: fold it
                         m = int(ts // 60)
                         s, n = self.min1[key].get(m, (0.0, 0))
@@ -79,12 +83,34 @@ class Store:
                     else:
                         keep.append((ts, value))
                 self.raw[key] = keep
+            # Retention sweep: aggregates expire on the tier schedule, so
+            # storage stays bounded instead of growing forever.
+            for key in list(self.min1):
+                self.min1[key] = {
+                    m: v for m, v in self.min1[key].items()
+                    if (m + 1) * 60 > now - MIN1_RETENTION_S}
+                if not self.min1[key]:
+                    del self.min1[key]
+            for key in list(self.hour1):
+                self.hour1[key] = {
+                    h: v for h, v in self.hour1[key].items()
+                    if (h + 1) * 3600 > now - HOUR1_RETENTION_S}
+                if not self.hour1[key]:
+                    del self.hour1[key]
 
     def query(self, metric, service=None, window_s=300):
-        """Sum and average over the window, across matching series.
-        Reads raw samples plus 1 minute aggregates, never blocks ingest."""
+        """Sum, average and p95 over the window, across matching series.
+        Reads raw samples plus 1 minute aggregates, never blocks ingest.
+        The p95 is exact over the raw samples inside the window. Sums and
+        averages cannot be recovered from aggregates alone, and neither
+        can a percentile: a folded bucket keeps only sum and count. In the
+        global design the storage tier keeps histogram buckets for latency
+        metrics so p95 stays computable at every resolution. Here the raw
+        samples in the window carry it, which is honest for a local core
+        and is exactly why the latency rule below reads a short window."""
         now = time.time()
         total, count = 0.0, 0
+        values = []
         with self.lock:
             for key, samples in self.raw.items():
                 if not self._match(key, metric, service):
@@ -93,6 +119,7 @@ class Store:
                     if ts > now - window_s:
                         total += value
                         count += 1
+                        values.append(value)
             for key, buckets in self.min1.items():
                 if not self._match(key, metric, service):
                     continue
@@ -101,8 +128,14 @@ class Store:
                             minute * 60 < now - 60:
                         total += s
                         count += n
+        p95 = None
+        if values:
+            ordered = sorted(values)
+            rank = max(1, -(-95 * len(ordered) // 100))   # nearest rank
+            p95 = round(ordered[rank - 1], 3)
         return {"sum": round(total, 2), "count": count,
-                "avg": round(total / count, 3) if count else None}
+                "avg": round(total / count, 3) if count else None,
+                "p95": p95}
 
     @staticmethod
     def _match(key, metric, service):
@@ -203,7 +236,8 @@ class AlertEngine:
         for rule in self.rules:
             res = STORE.query(rule["metric"], rule["service"],
                               rule["window_s"])
-            value = res["sum"] if rule["op"] == "sum_above" else res["avg"]
+            value = {"sum_above": res["sum"], "avg_above": res["avg"],
+                     "p95_above": res["p95"]}[rule["op"]]
             active = value is not None and value > rule["threshold"]
             with self.lock:
                 current = self.state.get(rule["name"])
