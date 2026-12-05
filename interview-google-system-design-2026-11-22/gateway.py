@@ -1,9 +1,10 @@
 """Production style AI inference gateway core, Python standard library only.
 
 Implements the serving layer from the Google System Design interview solution:
-request validation, per tenant rate limiting, semantic response caching,
-model routing by task and budget, a circuit breaker per model, retries with
-backoff, and latency and cost accounting. Models are simulated locally so the
+request validation, per tenant rate limiting, exact match response caching,
+model routing by task and budget, a circuit breaker per model, bounded
+retries (two attempts per candidate model, no backoff delay), fallback to
+the next candidate model, and latency and cost accounting. Models are simulated locally so the
 whole system runs with no network and no API keys.
 
 Run the demo with: python3 run_demo.py
