@@ -1,0 +1,14 @@
+r1 {'status': 'served', 'region': 'us-east', 'cost': 0.018}
+r2 {'status': 'served', 'region': 'us-west', 'cost': 0.02}
+r3 {'status': 'no_route', 'region': None}
+r4 {'status': 'no_route', 'region': None}
+r5 {'status': 'budget_blocked', 'region': None}
+report {'spent_total': 0.038, 'spent_by_customer': {'acme': 0.038}, 'events': 8, 'healthy': ['us-east', 'eu-west'], 'unhealthy': ['us-west']}
+event r1 acme us-east served output hash cbeb18811954
+event r2 acme us-east failover region error 1, trying next
+event r2 acme us-west served output hash c8ae4dfc2dab
+event r3 acme us-west failover region error 1, trying next
+event r3 acme  no_route no healthy region in latency budget
+event r4 acme us-west failover region error 2, trying next
+event r4 acme  no_route no healthy region in latency budget
+event r5 trial us-east budget_block customer cap reached
