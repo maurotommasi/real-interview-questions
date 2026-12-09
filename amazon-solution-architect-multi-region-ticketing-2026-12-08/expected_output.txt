@@ -1,0 +1,27 @@
+Multi-region ticketing platform demo
+Targets: RTO 300s, RPO under 60s, hold TTL 120s
+== Burst test: 500 buyers, 100 seats ==
+buyers: 500
+sold: 100
+sold_out: 400
+unique seats sold: 100
+charges made: 100
+PASS: exactly 100 sold, no seat sold twice, 100 charges
+
+== Payment retry test: same key, 5 retries ==
+receipt: chg-0001
+charges made: 1
+PASS: charged once, every retry returned the original receipt
+
+== Residency and failover test ==
+EU buyer routed to: eu-west-1
+event log entries before failure: 1
+after failure, EU buyer routed to: eu-central-1
+failover decision time: 0.000s (RTO budget 300s)
+events lost: 0 (log replicated before acknowledgement, RPO < 60s)
+PASS: failover stayed inside EU, inside RTO, no event lost
+
+== Hold expiry test ==
+PASS: held seat blocks others, expired hold frees the seat
+
+ALL TESTS PASSED
