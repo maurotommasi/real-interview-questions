@@ -1,0 +1,33 @@
+Netflix artwork personalisation demo
+Targets: serve under 20 ms, bias max share 40%
+
+== Training data and leakage test ==
+impressions total: 8000
+training rows (ts <= 7000): 6001
+held out rows: 1999
+max training ts: 7000
+PASS: no future impression or play leaked into training
+
+== Bandit versus random artwork test ==
+held out play rate, random artwork: 0.292
+held out play rate, bandit choice: 0.409
+IPS estimate on logged data: 0.464
+PASS: bandit choice beats random artwork on held out data
+
+== Latency test ==
+mean scoring time per home page row: 0.005 ms
+PASS: scoring stays inside the 20 ms budget
+
+== A/B test, stratified by title popularity ==
+popular: A 0.331 (1310 rows), B 0.492 (1389 rows), lift +0.162
+less_popular: A 0.244 (1614 rows), B 0.353 (1687 rows), lift +0.109
+PASS: bandit lift is positive for popular and less popular titles alike
+
+== Bias monitor test ==
+top style: close_face at 25.8% of exposure
+top genre signal: family at 25.6% of exposure
+style bias check: ok (limit 40%)
+genre bias check: ok (limit 40%)
+PASS: exposure shares are measured and checked against the limit
+
+ALL TESTS PASSED
