@@ -1,0 +1,27 @@
+Safe global deployment system: demo and tests
+test 1 signed artifact: PASS (tampered copy rejected)
+test 2 config separated from binary: PASS (bad config rejected: request_timeout_ms out of range: 99999)
+test 3 unknown config key rejected: PASS
+  verified signed artifact v42 sha 582fc0d96285
+  config applied separately, hash 39982e6762b9
+  PASS ring0-canary westus fleet 1% errors 0.003 burn 0.6x
+  PASS ring1 eastus fleet 10% errors 0.004 burn 0.8x
+  PASS ring2 westeurope fleet 50% errors 0.005 burn 0.9x
+  PASS ring3-global southeastasia fleet 100% errors 0.005 burn 1.0x
+  COMPLETE v42 is live in all regions
+test 4 healthy staged rollout reaches all regions: PASS
+  verified signed artifact v42 sha 582fc0d96285
+  config applied separately, hash 39982e6762b9
+  PASS ring0-canary westus fleet 1% errors 0.003 burn 0.6x
+  HALT ring1 eastus: error rate 0.048 over limit 0.010; p99 890 ms over limit 400 ms; SLO burn 6.5x over limit 2.0x
+  ROLLBACK all regions return to v41, new version pulled from eastus
+test 5 regression halts the rollout and rolls back automatically: PASS
+  02:07 ALERT gate halts ring1 in eastus, burn 6.5x, errors 4.8 percent
+  02:09 TRIAGE on-call confirms the failure starts with the new version, not the region, not the database
+  02:12 MITIGATE traffic in eastus is already back on v41 because the rollback was automatic
+  02:18 DECIDE no forward fix at night, the signed v42 stays pulled, a human confirms keep-rollback
+  02:25 COMMS status page posts eastus impact, start time, that service is restored on v41, next update in 30 minutes
+  02:55 COMMS all-clear update, error rate back to 0.4 percent on v41
+  NEXT DAY FIX root cause is a connection pool sized for canary, post-incident fix adds a fleet-size config check to the gate
+test 6 the 2am incident covers triage, mitigation, rollback, comms and fix: PASS
+ALL TESTS PASSED
