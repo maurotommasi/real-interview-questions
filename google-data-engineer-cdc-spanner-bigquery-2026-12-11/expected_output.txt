@@ -1,0 +1,12 @@
+CDC pipeline from Spanner to BigQuery: demo and tests
+  stream results: ['applied', 'applied', 'buffered', 'applied', 'duplicate', 'applied', 'applied', 'applied']
+  stats: {'received': 8, 'duplicates': 1, 'applied': 7, 'buffered': 1}
+test 1 at-least-once delivery deduplicated: PASS (1 duplicate dropped)
+test 2 ordering per key holds: PASS (o1 paid then shipped, in that order, o2 deleted)
+test 3 schema evolution: PASS (v1 row upgraded, currency default filled, no downstream break)
+test 4 current and historical state: PASS (state at ts 102 differs from state now)
+test 5 backfill joins cleanly: PASS (old key added, live key kept, no double count)
+  ALERT day count 2040 is 2.0x the expected 1000
+  diagnosis: duplicates: raw stream carried the same events twice, dedup removed them, warehouse counts are correct
+test 6 doubled counts proven: PASS (duplicate delivery separated from real growth)
+ALL TESTS PASSED
