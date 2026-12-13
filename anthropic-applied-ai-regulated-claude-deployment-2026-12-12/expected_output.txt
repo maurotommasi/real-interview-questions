@@ -1,0 +1,8 @@
+pages indexed: 200 chunks: 200
+retrieval top hit page: 200 hits: 1
+allowlist blocked delete_all: True
+pii redacted on page 42: True
+resume after timeout: resumed 3 executed 2
+idempotent step executed once: True
+eval page200 fact correct: True score: 1.0 pages used: [200, 42]
+ALL TESTS PASSED
