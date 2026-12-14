@@ -1,0 +1,8 @@
+upload resumed: missing parts [4, 5] completed bytes: 40
+segments at keyframes: 5 aligned: True
+dag jobs: 30 first claimed: 240p
+lease takeover after expiry: True remaining jobs done: 29
+manifest renditions: 2 signed url verifies: True expired rejected: True
+views aggregated off hot path: 1000 duplicates skipped: 1
+degraded playback manifest ok: True first segment KB: 200
+ALL TESTS PASSED
