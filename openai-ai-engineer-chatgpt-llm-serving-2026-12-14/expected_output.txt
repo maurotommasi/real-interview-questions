@@ -1,0 +1,9 @@
+tier allocation: free=21 paid=30 api=49 starved: False extra_api=19
+continuous batching: short done at step 3, long at step 5, batch empty: True
+kv cache: two long conversations fill 64 blocks, third waits, freed blocks reusable: True
+sse stream: seq 1 to 2 formatted with id event data: True
+cancellation: slot and 5 kv blocks freed on next step: True
+resume: from seq 3 replayed [4, 5, 6], stale client gets restart: True
+autoscaling by profile: same queue adds fast=1 deep=0 calm=0
+rollout: in-flight pinned to v1, new conversations on v2: True
+ALL TESTS PASSED
