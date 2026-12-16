@@ -1,0 +1,9 @@
+vending: 50 teams onboarded, every subscription placed and tagged: True
+policy: bad resource denied (6 violations), good resource allowed: True
+identity: deploy needs the role and a policy pass, read only cannot deploy: True
+network: spokes peer to hub only, egress via hub firewall, spoke to spoke blocked: True
+foundation first: identity, policy, hub and logging all true before workload one: True
+failover: active=centralus data_loss=10m within_rpo=True rto=60m within_rto=True
+cost trace: spike is gpu-sandbox-07, team payments, owner payments-lead, extra 4800 in one pass
+assistant: lending user gets the loan policy, cards user gets nothing, no leak: True
+ALL TESTS PASSED
