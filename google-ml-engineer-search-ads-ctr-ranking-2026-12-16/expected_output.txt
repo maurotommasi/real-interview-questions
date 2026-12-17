@@ -1,0 +1,19 @@
+Test rows: 1500
+Click rate in test: 0.2193
+AUC plain: 0.6849
+AUC IPS: 0.6827
+NE plain: 0.9397
+NE IPS calibrated: 0.9362
+Log loss IPS raw: 0.4968
+Log loss IPS calibrated: 0.4925
+Platt a, b: (1.6, 0.9)
+Auction: shoe-store bid 2.0 pCTR 0.1 score 0.2
+Auction: running-pro bid 1.5 pCTR 0.12 score 0.18
+Auction: discount-shoes bid 3.0 pCTR 0.05 score 0.15
+Auction: local-outlet bid 2.5 pCTR 0.06 score 0.15
+Auction winner: shoe-store
+Serve 300 candidates ms: 4.4 within budget: True
+Serve 5000 candidates ms: 60.8 within budget: False
+Position adjusted A/B lift: 0.0193
+Top bucket mean predicted: 0.4176 observed: 0.37
+ALL TESTS PASSED
