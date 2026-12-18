@@ -1,0 +1,21 @@
+Customers per cell after routing:
+  cell-1: 40 customers, spare 1000 rps
+  cell-2: 40 customers, spare 1000 rps
+  cell-3: 40 customers, spare 1000 rps
+  cell-4: 40 customers, spare 1000 rps
+  cell-5: 40 customers, spare 1000 rps
+
+Hot cell: cell-3 at 88% of capacity, spare 120 rps
+Shift plan for 200 rps out of cell-3 (80 percent spare rule): [('cell-4', 200)]
+Shift plan for 900 rps into cell-4 only: None (None means the shift is refused, on purpose)
+
+SLO 99.9% on 10,000,000 requests gives an error budget of 10,000 errors in 30 days
+Errors so far 6,200, budget left 3,800, release freeze: False
+Errors so far 10,400, budget left -400, release freeze: True
+Burn rate at 180 errors in 100,000 requests in one hour: 1.8, page the on-call engineer: False
+Burn rate at 2,000 errors in 100,000 requests: 20.0, page: True
+
+Incident: drained cell-3, moved 40 customers, stuck 0
+Write for cust-000 accepted by its new owner cell-4 only
+
+ALL TESTS PASSED
