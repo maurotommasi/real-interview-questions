@@ -1,0 +1,15 @@
+raw events received: 9
+duplicates dropped: 1
+unique events kept: 8 (impressions 1, clicks 4, conversions 3)
+SCD2 adv-1 on 2026-11-20: tier=standard
+SCD2 adv-1 on 2026-12-10: tier=premium
+last-touch credit (cents): adv-1=6000, adv-2=10000
+multi-touch credit (cents): adv-1=11000, adv-2=5000
+unattributed conversion value (cents): 4000
+value conservation check: attributed + unattributed = 20000 cents, OK
+after initial batch: adv-1 last_touch = 6000 cents
+after late batch merge: adv-1 last_touch = 9000 cents
+replay protection: batch batch-2026-12-late already applied, refusing to double count
+reconciliation clean case: 0 gaps
+reconciliation gap case: conversion: source=3 batch=3 streaming=2
+ALL TESTS PASSED
