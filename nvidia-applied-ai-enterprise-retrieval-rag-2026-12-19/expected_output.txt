@@ -1,0 +1,15 @@
+documents: 5
+chunks: 5
+chunk d1-c0: product=SecureNet version=v3 acl=all
+chunk d2-c0: product=SecureNet version=v2 acl=all
+chunk d3-c0: product=AccelGPU version=v5 acl=engineering
+chunk d4-c0: product=HR version=2026 acl=hr
+chunk d5-c0: product=Platform version=v1 acl=engineering,support
+vpn answer status: answered source=d1-c0 score=0.9724
+acl check: payroll hidden from support user, OK
+payroll answer for support user: refused
+payroll answer for hr user: answered source=d4-c0
+version check: v3 query returns only v3 chunks, OK
+unknown topic answer: refused (no grounded evidence above threshold)
+evaluation: recall_at_3=0.75 mrr=0.75 answered=3 grounded_rate=1.0
+ALL TESTS PASSED
