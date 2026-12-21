@@ -1,0 +1,20 @@
+commit v1: status=committed version=1 seq=1
+download v1: status=ok bytes=74 match=True
+delta edit: total_chunks=6 changed_chunks=2
+commit v2: status=committed version=2
+dedup: store bytes before second copy=146 after=146 saved=True
+dedup check: needed=0 present=5 leaks_owner=False
+resume: after drop progress=1/16
+commit while incomplete: status=incomplete
+commit after resume: status=committed version=1
+conflict: first=committed v3, second=conflict copy=f1 (conflict copy mac)
+conflict: both versions preserved, OK
+change log: entries=7 first_seq=1 last_seq=7 ordered=True
+catch up at head: new_entries=0 cursor=7
+share: ana download while shared=ok
+revoke: ana download after revoke=forbidden
+history: version 1 still readable=True match=True
+soft delete: download while trashed=not_found
+restore inside window: status=restored bytes_ok=True
+retention: purged after window=['f4']
+ALL TESTS PASSED
