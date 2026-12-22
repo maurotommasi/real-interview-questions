@@ -1,0 +1,28 @@
+Meta AI Engineer interview demo: tiered content safety
+model safety-v1.3, policy policy-2026-12-21
+adult feed threshold from costs: miss 50.0, false removal 5.0, Bayes cut 0.091
+teen policy is stricter: low 0.2, high 0.65 vs adult low 0.3, high 0.8
+i1: score 0.05 tier 1 action allow model safety-v1.3 policy policy-2026-12-21
+i2: score 0.99 tier 1 action remove model safety-v1.3 policy policy-2026-12-21
+i3: score 0.41 tier 2 action review model safety-v1.3 policy policy-2026-12-21
+i4: score 0.41 tier 2 action review model safety-v1.3 policy policy-2026-12-21
+i5: score 0.73 tier 2 action review model safety-v1.3 policy policy-2026-12-21
+i6: score 0.05 tier 1 action allow model safety-v1.3 policy policy-2026-12-21
+tier 2 heavy model calls: 3 of 6 items
+review queue size: 3
+review i3: policy graphic-violence, score 0.41, surface feed, strikes 0
+review i4: policy graphic-violence, score 0.41, surface feed, strikes 0
+review i5: policy graphic-violence, score 0.73, surface reels, strikes 0
+reviewer agreement on 5 items: 0.8
+split labels i3: (None, 'held: disagreement, send to adjudication')
+agreed labels i3: ('safe', 'agreed')
+emergency rule hits new phrase: True
+emergency rule on normal post: False
+appeal and audit metrics: precision 0.94, audit miss rate 0.018, recall proxy 0.954
+shadow scores recorded, decisions unchanged: 6 items
+rollout starts at 1 percent
+advance to 5 percent: error lift 0.001 within limit
+ROLLBACK at 5 percent: error lift 0.028 over limit 0.02
+rolled back: True, traffic back to safety-v1.3
+decision log entries: 6, every entry has model and policy version
+ALL TESTS PASSED
