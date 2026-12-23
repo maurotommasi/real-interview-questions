@@ -1,0 +1,36 @@
+Google Solution Architect interview demo: HIPAA healthcare on GCP
+org hospital.example.org, perimeter hipaa-perimeter, policy org-policy-2026-12-22
+folders: clinical, analytics, shared-services, security
+project clinical-ehr-prod in folder clinical: PASS
+project clinical-imaging-prod in folder clinical: PASS
+project analytics-deid-prod in folder analytics: PASS
+project shared-vpc-host in folder shared-services: PASS
+project security-audit-prod in folder security: PASS
+project rogue-sandbox in folder clinical: FAIL outside perimeter, no CMEK, public IP allowed
+projects passing policy: 5 of 6
+subnet gke-clinical for clinical-ehr-prod: used 180 of 256 addresses, 70.3 percent, free 76
+subnet gke-imaging for clinical-imaging-prod: used 96 of 256 addresses, 37.5 percent, free 160
+subnet analytics-workers for analytics-deid-prod: used 40 of 128 addresses, 31.2 percent, free 88
+key uses recorded: 3
+key use: dr.lee@hospital.example.org decrypt with ehr-key-1 in clinical-ehr-prod for rec-1001
+key use: dr.lee@hospital.example.org decrypt with ehr-key-1 in clinical-ehr-prod for rec-1002
+key use: tech.park@hospital.example.org encrypt with img-key-1 in clinical-imaging-prod for img-2001
+egress clinical-ehr-prod to analytics-deid-prod: ALLOW
+egress clinical-ehr-prod to external-model-api: DENY
+note 1: findings 5 {'PERSON_NAME': 1, 'MRN': 1, 'DATE': 1, 'PHONE': 1, 'EMAIL': 1}
+note 1 de-identified: [NAME] [MRN] visit [DATE] call [PHONE] email [EMAIL] asthma review, lungs clear.
+note 2: findings 5 {'PERSON_NAME': 1, 'MRN': 1, 'DATE': 1, 'PHONE': 1, 'EMAIL': 1}
+note 2 de-identified: [NAME] [MRN] visit [DATE] call [PHONE] email [EMAIL] diabetes check, dose unchanged.
+note 3: findings 0 {}
+note 3 de-identified: Ward round summary: two patients stable, no names recorded in this note.
+total DLP findings across 3 notes: 10
+clinical dataset: identified True, access ['clinicians', 'billing'], retention 2555 days
+analytics dataset: identified False, access ['analysts', 'researchers'], retention 365 days
+analyst can read clinical: False
+analyst can read analytics: True
+clinician can read clinical: True
+audit chain: person dr.lee@hospital.example.org used key ehr-key-1 (decrypt) in clinical-ehr-prod to reach record rec-1001
+assistant inside, with PHI: BLOCK: prompt contains PHI, count 2
+assistant outside, no PHI: BLOCK: destination outside perimeter
+assistant inside, no PHI: ALLOW: no PHI found, destination inside perimeter
+ALL TESTS PASSED
