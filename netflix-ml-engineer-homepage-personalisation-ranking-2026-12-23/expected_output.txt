@@ -1,0 +1,30 @@
+Netflix homepage personalisation demo
+Member: m-1042 events: 8
+Genre affinity: {'drama': 0.4401, 'crime': 0.3564, 'thriller': 0.326, 'documentary': 0.2252, 'sci-fi': 0.1328, 'adventure': 0.1275, 'comedy': 0.0087}
+Source continue_watching: 3 titles ['t09', 't10', 't22']
+Source because_you_watched: 8 titles ['t03', 't06', 't08', 't09', 't13', 't14', 't19', 't22']
+Source trending: 8 titles ['t07', 't18', 't01', 't12', 't02', 't16', 't05', 't22']
+Source new_releases: 8 titles ['t02', 't04', 't07', 't10', 't12', 't15', 't18', 't20']
+Source top_picks: 8 titles ['t01', 't16', 't12', 't02', 't05', 't07', 't18', 't22']
+Source hidden_gems: 5 titles ['t03', 't06', 't09', 't11', 't23']
+Candidate pool size: 21
+Top 5 ranked: [('t22', 1.0), ('t02', 1.0), ('t16', 1.0), ('t09', 0.9534), ('t01', 0.8756)]
+Row 1: [('t09', 0.8464), ('t22', 0.8405), ('t03', 0.7527), ('t06', 0.7483)]
+Row 2: [('t14', 0.7336), ('t23', 0.697), ('t16', 0.686), ('t02', 0.683)]
+Row 3: [('t13', 0.6675), ('t19', 0.6653), ('t08', 0.6604), ('t05', 0.6162)]
+Row 4: [('t01', 0.6086), ('t12', 0.5371), ('t11', 0.4951), ('t10', 0.4718)]
+Homepage titles: 16 unique: 16
+Genres on homepage: 12 ['action', 'adventure', 'comedy', 'crime', 'documentary', 'drama', 'family', 'horror', 'nature', 'romance', 'sci-fi', 'thriller']
+Feature t01 at day 10: 0.7 at day 30: 0.82
+Leakage check feature day 30 for event day 10 safe: False
+Naive click rate: 0.6 IPS corrected: 1.2315
+Cold start member: new member: country top picks ['t19', 't07', 't15'] plus onboarding genre picks and popular quality titles
+Cold start title t03: new title: use content features (genres ('drama', 'romance'), quality 0.93) and small exploration share
+Recent taste genres (7 days): ['adventure', 'comedy', 'documentary', 'drama']
+Artwork UCB scores: {'close-up faces': 0.336, 'wide landscape': 0.3309, 'action still': 0.3927, 'minimal graphic': 0.3692}
+Artwork pick: action still
+Serving: 85 percent precomputed, live rescoring 38 ms, precomputed read 6 ms, budget 120 ms, mode: precompute plus live rescoring of top 40
+NDCG@5 of ranked list: 0.4469
+Interleaved A/B list: ['t22', 't07', 't02', 't12', 't16', 't18']
+A/B guardrails: {'valued_viewing_change_pct': 5.0, 'error_ok': True, 'latency_ok': True, 'ship': True}
+ALL TESTS PASSED
