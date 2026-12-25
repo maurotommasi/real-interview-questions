@@ -1,0 +1,40 @@
+Disaster recovery plan: 5 PB storage cluster, RTO 4 hours
+Assumptions: sustained write 2.0 GB/s, peak write 5.0 GB/s
+Links: 2 x 100 Gbps, usable after overhead: one link 70.0 Gbps, both links 140.0 Gbps
+Time to copy 5 PB from scratch: one link 158.7 hours, both links 79.4 hours
+Daily change at sustained rate: 172.8 TB per day, which is 3.46 percent of the cluster per day
+Replication bandwidth needed: sustained 22.4 Gbps, peak 56.0 Gbps, usable on one link 70.0 Gbps
+Replication synchronous: write latency one round trip per write, data loss none, fits cross region 5 PB: False
+Replication semi-synchronous: write latency round trip to one standby ack, data loss none or near none, fits cross region 5 PB: True
+Replication asynchronous: write latency none on the write path, data loss up to the replication lag, fits cross region 5 PB: True
+Chosen for the metro pair (2 ms, zero loss): synchronous
+Chosen for the far region (40 ms, zero loss asked): asynchronous
+Plan: semi-synchronous to the metro standby, asynchronous to the far region copy
+Standby sizing: storage needs 100 nodes at 50 TB usable each, serving needs 75 nodes for peak read and write IOPS, standby runs 100 nodes
+Warm standby runs at 100 percent of storage and 70 percent of serving compute, scaling to 100 percent during the promotion step
+Cadence: log shipped every 5 minutes, snapshot every 4 hours, full backup every 24 hours
+RPO: 5 minutes, set by the log shipping cadence
+RTO budget total: 120 minutes against a 240 minute objective
+RTO step detect the failure: 5 minutes
+RTO step declare the failover (human on call): 10 minutes
+RTO step fence the old primary: 10 minutes
+RTO step apply the last shipped log and catch up: 30 minutes
+RTO step promote the standby and validate data: 30 minutes
+RTO step shift traffic in steps and watch errors: 25 minutes
+RTO step reserve for the problem nobody predicted: 10 minutes
+Primary write w1: applied
+Failover states: NORMAL -> SUSPECT -> DECLARED -> FENCED -> PROMOTED -> SERVING
+New epoch after fencing: 2, old primary epoch: 1
+Old primary write after fencing: rejected: not serving
+Standby write w2 at new epoch: applied
+Retry of the same write w2 (client retry): duplicate: already applied, no double write
+Standby applied writes: ['w1', 'w2']
+Reconciliation: merged writes ['w1', 'w2'], quarantined for human review ['w9'], conflicts resolved for the standby 0
+Protection: delayed replica, 24 hours behind - a bad deploy or deletion replays a day later, so there is time to stop it
+Protection: immutable snapshots, 4 hour cadence, 30 days kept - snapshots cannot be edited or deleted by the storage service itself
+Protection: backups in a separate account and region - one credential or one region cannot erase data and backup together
+Protection: deletion hold and two person rule - bulk deletes need two people and a waiting period
+Protection: restore test every week, full restore every quarter - a backup that was never restored is a hope, not a backup
+Last drill measured RTO: 100 minutes, budget was 120 minutes
+Drill score: {'rto_minutes': 100, 'rto_ok': True, 'rpo_minutes': 4, 'rpo_ok': True, 'checks': '12/12', 'pass': True}
+ALL TESTS PASSED
