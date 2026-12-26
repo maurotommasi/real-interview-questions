@@ -1,0 +1,49 @@
+Weekly views pipeline: Netflix Top 10 style, one demo week
+Session gap: 30 minutes of inactivity
+Publishing cutoff: 72 hours after week end
+Restatement threshold: 0.5 percent change to a published title
+Raw events received: 14
+Events after deduplication by event id (latest version wins): 12
+Duplicates removed: 2
+Event e11 kept version: 2 with 3600 seconds watched (correction wins)
+Viewing sessions after sessionization: 10
+Session for member m1 title T1: events ['e1', 'e2']
+Session for member m2 title T1: events ['e3', 'e12']
+Session for member m3 title T1: events ['e4']
+Session for member m4 title T2: events ['e5']
+Session for member m5 title T2: events ['e6']
+Session for member m5 title T2: events ['e7']
+Session for member m6 title T3: events ['e8']
+Session for member m7 title T3: events ['e9']
+Session for member m8 title T1: events ['e10']
+Session for member m9 title T2: events ['e11']
+Events excluded by country availability: 2
+Weekly T1 GB: hours viewed 0.5, views 0.5 (runtime 60 minutes)
+Weekly T1 US: hours viewed 3.25, views 3.25 (runtime 60 minutes)
+Weekly T2 GB: hours viewed 1.5, views 1.0 (runtime 90 minutes)
+Weekly T2 US: hours viewed 2.5, views 1.67 (runtime 90 minutes)
+Weekly T3 US: hours viewed 0.75, views 1.0 (runtime 45 minutes)
+Total hours viewed: 8.5
+Total views: 7.42
+Top 10 order for the demo week (by views):
+Rank 1: T1 US with 3.25 views and 3.25 hours
+Rank 2: T2 US with 1.67 views and 2.5 hours
+Rank 3: T2 GB with 1.0 views and 1.5 hours
+Rank 4: T3 US with 1.0 views and 0.75 hours
+Rank 5: T1 GB with 0.5 views and 0.5 hours
+Late events (arrived 2 or more days after viewing): 1: ['e10']
+Iceberg snapshot 1 committed with 4 rows (before late event e10 country row completes)
+Iceberg snapshot 2 committed with 5 rows (after late data applied)
+Reader pinned to snapshot 1 still sees 4 rows, reader on current sees 5 rows
+Reconciliation: streaming hours 8.5, batch hours 8.5, difference 0.0 hours
+Reconciliation status: MATCH
+Restatement check for T1 US: views before late data 2.75, after 3.25, change 18.18 percent, threshold 0.5 percent, restate: True
+Backfill: freeze the bad snapshot range - readers keep the last good snapshot while the fix runs
+Backfill: inspect snapshots to find the first bad commit - the bug start is a snapshot id, not a guess
+Backfill: reprocess week 1 from raw events - raw events are kept, so replay is possible
+Backfill: reprocess week 2, then week 3, in order - later weeks depend on earlier dedup state
+Backfill: validate each week against reconciliation checks - no week is promoted until its checks pass
+Backfill: swap the current snapshot pointer atomically - dashboards move to fixed data in one step
+Backfill: publish a restatement note for changed weeks - readers learn what changed and by how much
+Backfill scope in the plan: 3 weeks reprocessed in order, dashboards stay on the last good snapshot
+ALL TESTS PASSED
