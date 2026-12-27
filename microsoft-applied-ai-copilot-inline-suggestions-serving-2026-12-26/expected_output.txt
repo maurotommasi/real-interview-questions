@@ -1,0 +1,66 @@
+Copilot inline suggestions: serving path simulation
+Targets: p50 200 to 300 ms, p95 under 600 ms, debounce 75 ms
+
+== Should the editor ask? ==
+  code     pause  40 ms -> ask=False (still typing, debounce window not met)
+  code     pause  90 ms -> ask=True (ask)
+  comment  pause 120 ms -> ask=True (ask)
+  string   pause 200 ms -> ask=False (cursor inside a string literal)
+  blank    pause 300 ms -> ask=False (blank line, no context to complete)
+
+== Client context assembly (budget 3000 tokens) ==
+  prefix capped at 1400 of 2100, suffix capped at 400 of 620
+  snippet kept: parser.py score 0.92 tokens 700
+  snippet kept: retry.py score 0.81 tokens 500
+  snippet skipped (does not fit whole): ['huge_generated.py', 'notes.py']
+  total context tokens: 3000 of budget 3000
+
+== KV cache and sticky routing ==
+  request 1 at t=0s: host gpu-eu-1, sticky False, cold start
+  request 2 at t=95s: host gpu-eu-1, sticky True, shared prefix share 0.95, KV hit True
+  request 3 at t=515s: host gpu-eu-1, sticky False, window of 300 s expired, cache cold again
+
+== Latency budget ==
+  client context assembly: 18 ms
+  persistent connection round trip: 24 ms
+  proxy seat and policy check: 6 ms
+  batch queue wait: 18 ms
+  prefill, prefix KV cache hit: 22 ms
+  decode to first streamed line: 118 ms
+  post-processing and filters: 5 ms
+  client render of ghost text: 9 ms
+  total with KV hit: 220 ms (p50 target 200 to 300)
+  total on a cache miss: 316 ms (still under the p95 target of 600)
+
+== Cancellation on the next keystroke ==
+  req-7 planned 96 tokens, keystroke landed, cancelled after 11 tokens
+  GPU tokens saved by cancelling: 85
+
+== Continuous batching ==
+  5 requests, batch capacity 3, 8 tokens per iteration
+  finish order: ['r2', 'r1', 'r4', 'r3', 'r5']
+  iterations: 6, pool wall time 54 ms, short requests finish early and free their slot
+
+== Post-processing and filters ==
+  boundary case: kept 1 line, stopped at natural boundary (next definition)
+  suffix case: kept 1 line, stripped lines duplicating the suffix
+  clean suggestion: allowed, 5 words, no secret, no long public match
+  secret case: blocked: secret pattern sk-live-
+  public match case: blocked: public code match of 47 words over limit 30
+
+== Success metrics, one demo hour, one region ==
+  suggestions shown: 1000
+  accepted: 386 (38.6% acceptance)
+  still in the file after 30 s: 301 (30.1% retained)
+  success is acceptance and retention, not request count
+
+== Degradation ladder under GPU shortage ==
+  GPU free 42%: no degradation, capacity healthy
+  GPU free 28%: 1 lengthen debounce 75 ms to 150 ms
+  GPU free 22%: 1 lengthen debounce 75 ms to 150 ms; 2 cut max tokens 128 to 64
+  GPU free 16%: 1 lengthen debounce 75 ms to 150 ms; 2 cut max tokens 128 to 64; 3 turn off multi-suggestion requests
+  GPU free 9%: 1 lengthen debounce 75 ms to 150 ms; 2 cut max tokens 128 to 64; 3 turn off multi-suggestion requests; 4 spill policy-allowed tenants to neighbour region only
+  spill for a tenant whose policy forbids it: False
+  spill for a tenant whose policy allows it: True
+
+ALL TESTS PASSED
