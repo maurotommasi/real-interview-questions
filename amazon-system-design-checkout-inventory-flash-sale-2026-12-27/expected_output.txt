@@ -1,0 +1,57 @@
+Amazon checkout and inventory: Prime Day scale simulation
+Catalog reads: 20000 per second average, 60000 at peak, served on the read path
+Hold TTL at checkout: 600 s, never at add to cart
+
+== Reserve a multi line basket, all or nothing ==
+  basket arrived in order B, A, C; lines taken in order: ['SKU-A', 'SKU-B', 'SKU-C']
+  reserved ok: True
+  SKU-A: available 47, reserved 3
+  SKU-B: available 18, reserved 2
+  SKU-C: available 4, reserved 1
+
+== A basket that cannot be filled reserves nothing ==
+  basket with SKU-C x99: reserved ok: False
+  SKU-A unchanged after the failed basket: available 47, reserved 3
+
+== Never oversell ==
+  stock 10: reserve 7 ok True, reserve 5 ok False
+  counters: available 3, reserved 7, total 10
+
+== Hold expiry and cancellation return stock exactly once ==
+  cancel of hold h-a returned 7 units, second cancel returned 0
+  counters after cancel: available 10, reserved 0
+  hold h-c of 4 units expired after 600 s: returned 4, second expiry run returned 0
+  counters after expiry: available 10, reserved 0
+
+== Idempotent checkout: a duplicate buys once ==
+  first call with key checkout-dup-1: new
+  duplicate call with the same key: completed, result order_placed, no new work done
+  duplicate while the first call is still running: in_progress
+
+== Payment failed is safe to retry, unknown is not ==
+  failed attempt: failed, retry with a new attempt: succeeded, total charges 1
+  unknown outcome: queried first, result succeeded_after_query, total charges 1
+  no blind retry was made, so the customer was not charged twice
+  unknown, query says not charged, then retry: succeeded_after_query_and_retry, total charges 1
+
+== Checkout saga: success, then a compensated failure ==
+  saga success: order_placed, SKU-A available 48, reserved 0
+  outbox events: ['InventoryReserved', 'PaymentSucceeded', 'OrderPlaced', 'FulfilmentRequested']
+  saga with payment failed: failed_payment, stock restored, SKU-A available 48, reserved 0
+  outbox events: ['InventoryReserved', 'InventoryReleased', 'CheckoutFailed']
+
+== Flash sale: 1 million buyers, 10000 units, 10 seconds ==
+  precomputed catalog pages served: 1000000
+  admitted to checkout: 20000, held in virtual queue: 980000
+  units reserved: 10000, buyers who got a unit: 10000
+  admitted buyers waitlisted: 10000, oversold: 0
+  rate the queue absorbs: 100000 buyers per second for 10 s, checkout sees 20000 in total
+
+== Reconciliation finds drift, then a clean run ==
+  clean check, one live hold and no payments or orders: drift []
+  injected drift found: 2 problems
+    payment without order: pay-orphan
+    reserved counter drift on SKU-A/fc-east: counter 5, holds 3
+  after repair, drift: []
+
+ALL TESTS PASSED
