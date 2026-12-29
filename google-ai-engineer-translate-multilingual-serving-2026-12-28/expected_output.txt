@@ -1,0 +1,78 @@
+== Scale the design must hold ==
+  languages 104, directed pairs 11500, requests per day 1000000000, peak 35000 req/s, interactive p95 budget 200 ms
+
+== Language detection ==
+  Thank you, the meeting is tomorrow -> en confidence 1.0
+  Gracias, la reunion es manana      -> es confidence 1.0
+  Merci, la reunion est demain       -> fr confidence 1.0
+  Der Termin ist morgen, danke       -> de confidence 1.0
+
+== Protected segmentation: names, numbers, negation, markup ==
+  protected spans 7, result: Dr Lee , do not tome 20 mg . <b> Tome </b> el dose dos veces al dia
+
+== Routing by pair, domain and risk ==
+  en-es domain general: tier small, gate sampled_gate
+  en-pt domain general: tier medium, gate sampled_gate
+  en-sw domain general: tier large, gate hard_gate
+  en-es domain medical: tier verified, gate human_verified_required
+
+== Segment cache: repeated phrases never reach a model ==
+  segments 7, cache hits 4, misses 3, model calls 3, hit rate 57.1 percent
+
+== Batching by pair, tier and deadline ==
+  batch ('en-es', 'small', 2) size 8
+  batch ('en-es', 'small', 2) size 8
+  batch ('en-es', 'small', 2) size 4
+  batch ('en-es', 'small', 9) size 5
+  batch ('en-sw', 'large', 9) size 8
+  batch ('en-sw', 'large', 9) size 1
+  requests 34, batches 6
+
+== Latency budget for interactive text ==
+  detect: 8 ms
+  protect: 4 ms
+  cache_lookup: 2 ms
+  model: 118 ms
+  restore: 3 ms
+  network: 40 ms
+  total 175 ms, budget 200 ms, headroom 25 ms
+
+== Streaming conversation: partials, interruption, code switch ==
+  turn 1 partial: Hello
+  turn 1 partial: Hello, the meeting
+  turn 1 partial: Hello, the meeting is
+  turn 1 final: Hello, the meeting is tomorrow
+  turn 2 partial: Wait
+  turn 2 interrupted: 1
+  turn 3 partial: Gracias
+  turn 3 final: Gracias
+  code switch detected in one turn: ['en', 'es']
+
+== Document path: layout order preserved ==
+  block 1 heading: Hola
+  block 2 paragraph: Gracias usted
+  block 3 table_cell: El reunion es manana
+  block 4 paragraph: Hola
+
+== Per pair quality gates ==
+  en-es auto 0.94 human 4.6 threshold 0.85 passed True -> serve
+  en-sw auto 0.71 human 3.4 threshold 0.8 passed False -> hold_and_route_to_large_with_review
+  en-yo auto 0.63 human 3.1 threshold 0.8 passed False -> hold_and_route_to_large_with_review
+
+== Corrupt model: canary falls, versioned rollback ==
+  new version small-v15 canary 0.61 -> rollback
+  small tier now on small-v14
+
+== Degradation order, stated before it is needed ==
+  1_queue_documents_first
+  2_shorten_conversation_context
+  3_fallback_smaller_model_for_low_risk_text
+  4_refuse_unverified_high_consequence_content
+  documents queued, conversation context shortened, low risk text
+  moved to the small tier, high consequence text still refused
+
+== High consequence content: refused when unverified ==
+  unverified medical: refused_unverified
+  verified medical: ok, text: Tome 20 mg dos veces al dia
+
+ALL TESTS PASSED
