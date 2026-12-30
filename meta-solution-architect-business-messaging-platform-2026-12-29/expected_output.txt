@@ -1,0 +1,77 @@
+== Scale the design must hold ==
+  tenants 10000, messages per day 500000000, peak 25000 msg/s
+  transport: TLS 1.3 in transit, tenant scoped keys at rest
+
+== Tenant onboarding and identity verification ==
+  t_alpha Alpha Retail: verified
+  t_beta Beta Travel: verified
+  t_gamma Gamma Fake: rejected
+  onboarded 3, verified 2, rejected 1
+
+== Template approval ==
+  order_update: approved (notification)
+  support_reply: approved (support)
+  spam_promo: rejected (marketing)
+  submitted 3, approved 2, rejected 1
+
+== Consent, rate limits and sending ==
+  send 1: sent []
+  send 2: sent []
+  send 3: blocked ['user_rate_limit']
+  send 4: blocked ['user_opted_out']
+  send 5: sent []
+  attempted 5, sent 3, blocked 2
+
+== Quality rating: throttle, then pause ==
+  t_beta after 100 delivered, 2 bad: rate 0.02 state normal
+  t_delta after 100 delivered, 5 bad: rate 0.05 state throttled, effective tenant limit 2 of 5
+  t_delta after 200 delivered, 35 bad total: rate 0.175 state paused
+  send while paused: blocked ['sender_paused_by_quality']
+
+== Idempotent webhooks: never deliver the same event twice ==
+  evt_100 first: delivered, attempts 3, deliveries 1
+  evt_100 again: duplicate_dropped, deliveries 0
+  evt_101: delivered, deliveries 1
+  total webhook deliveries 2 for 2 unique events, duplicates delivered 0
+
+== Tenant isolation ==
+  t_alpha reads own c1: ok
+  t_alpha reads t_beta c2: denied
+  t_beta reads t_alpha c1: denied
+  isolation checks 3, allowed 1, denied 2
+
+== Conversation routing: bot to agent inbox to human team ==
+  final stage human, history entries 5
+    bot: Hello, how can I help?
+    user: My order has not arrived
+    agent: Agent joined with full history
+    agent: I can see the delay, checking the depot
+    human: Specialist joined with full history
+
+== Role based access ==
+  admin approve_template: allowed
+  agent send: allowed
+  agent approve_template: denied
+  viewer send: denied
+  viewer read: allowed
+  auditor view_audit: allowed
+  RBAC checks 6, allowed 4, denied 2
+
+== Per tenant metrics, no cross tenant exposure ==
+  t_alpha sent 3, delivered 3, read 2, replied 1, resolved 1
+  t_beta sent 0, delivered 0, read 0, replied 0, resolved 0
+
+== Audit trail ==
+  audit entries recorded 30
+    system tenant_onboard_verified tenant t_alpha
+    system tenant_onboard_verified tenant t_beta
+    system tenant_onboard_rejected tenant t_gamma
+  audit covers onboarding, templates, consent, sends, quality, webhooks, isolation and routing
+
+== Regional failure: degradation order ==
+  1_queue_notifications_first
+  2_throttle_marketing_next
+  3_keep_live_support_conversations_up
+  4_never_drop_silently_and_never_send_marketing_to_opted_out_users
+
+ALL TESTS PASSED
