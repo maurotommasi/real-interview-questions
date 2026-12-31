@@ -1,0 +1,71 @@
+== Scenario scale (stated assumptions) ==
+  eligible Reels billions, new uploads per day tens of millions, batch 10 to 20 in about 200 ms
+  demo pool 120 Reels, viewer v001 locale en_US, followed creators excluded
+
+== Candidate generation by source ==
+  two_tower 120
+  similar_accounts 80
+  trending_locale 29
+  topic_clusters 120
+  fresh 20
+  source hits total 369, unique candidates after dedupe 120
+
+== Early ranker ==
+  input 120, kept 60, trimmed 60
+
+== Heavy multi task ranker: top predictions ==
+  r108 creator c28 topic dance value 3.5841 watch 0.97 replay 0.6591 like 0.485 share 0.3802 follow 0.2681 skip 0.02 hide 0.0094 report 0.0065
+  r072 creator c32 topic dance value 3.456 watch 0.97 replay 0.6417 like 0.485 share 0.3802 follow 0.2681 skip 0.02 hide 0.0194 report 0.0155
+  r036 creator c36 topic dance value 3.4442 watch 0.97 replay 0.6678 like 0.485 share 0.3802 follow 0.2681 skip 0.02 hide 0.0244 report 0.02
+  scored 60, mean predicted watch through 0.8552
+
+== Position bias correction (IPS) ==
+  position 1 ips_weight 1.0
+  position 2 ips_weight 1.585
+  position 5 ips_weight 2.585
+  position 10 ips_weight 3.459
+  logged clicks at low positions are upweighted, so popular position does not fake quality
+
+== Re-ranking: final batch ==
+  1. r108 c28 dance value 3.5841 fresh True explore False
+  2. r072 c32 dance value 3.456 fresh True explore False
+  3. r036 c36 dance value 3.4442 fresh True explore False
+  4. r042 c02 dance value 3.4251 fresh False explore False
+  5. r018 c18 dance value 3.4146 fresh True explore False
+  6. r037 c37 cooking value 3.2767 fresh False explore False
+  7. r073 c33 cooking value 3.2644 fresh False explore False
+  8. r055 c15 cooking value 3.1951 fresh False explore False
+  9. r007 c07 cooking value 3.0189 fresh False explore False
+  10. r097 c17 cooking value 2.9787 fresh False explore False
+  11. r026 c26 comedy value 2.6932 fresh False explore False
+  12. r086 c06 comedy value 2.6533 fresh False explore False
+  13. r044 c04 comedy value 2.4069 fresh False explore False
+  14. r050 c10 comedy value 2.2818 fresh False explore False
+  15. r104 c24 comedy value 2.1937 fresh False explore False
+  batch 15, unique creators 15, unique topics 3, fresh in batch 4, exploration slots 0
+  max run of one creator 1, integrity demoted from scored pool 0
+
+== Cold start ==
+  fresh quota target 3, fresh in final batch 4
+  new viewer fallback: locale trending plus topic priors until 20 watched Reels build a profile
+
+== Latency budget ==
+  retrieval 45 ms
+  early_ranking 25 ms
+  heavy_ranking 85 ms
+  reranking 20 ms
+  feature_fetch_and_overhead 25 ms
+  total 200 ms for a batch of 15
+
+== Degradation order ==
+  1_drop_exploration_first
+  2_reduce_heavy_ranker_candidates_200_to_100
+  3_serve_cached_embeddings_and_stale_features_within_ttl
+  4_fall_back_to_followed_accounts_and_known_good_content
+  5_never_serve_unfiltered_or_stale_ranked_content
+
+== Offline and online proof (demo definitions) ==
+  offline: NDCG and AUC per task on IPS weighted logs, reported per task, never one blended number
+  online: interleaving first, then A/B with shared pool accounting, guardrails on hide, report and integrity prevalence
+
+ALL TESTS PASSED
