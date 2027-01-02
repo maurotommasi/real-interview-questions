@@ -1,0 +1,57 @@
+== Scale numbers ==
+  events_per_day 3000000000
+  avg_events_per_second 34722
+  peak_events_per_second 104166
+  raw_gb_per_day 2550.0
+  raw_tb_per_year 930.8
+
+== Ingestion and deduplication ==
+  received 14, valid 14, rejected 0
+  after_dedupe 13
+  tiebreaker earliest ingest_ts, then smallest payload hash
+
+== Star schema and SCD2 ==
+  fact grain: one row per deduplicated download event
+  new_version
+  new_version
+  price change: new_version
+  app_alpha tier at event time: free
+  app_alpha tier after change: tier1
+  fact_rows 13
+
+== Schema evolution ==
+  before ['device_model_raw', 'event_id']
+  after ['device_family', 'event_id', 'os_major'] (rename applied, os_major added as None)
+
+== Streaming, batch and reconciliation ==
+  stream_hours 2, late_events 1
+  stream_total 13, batch_total 13, agree True
+
+== Data quality gates ==
+  volume True
+  null_rate_ok True
+  referential_integrity True
+  revenue_matches_payments True
+  paid_matches_entitlements True
+  all_passed True
+  null_rate 0.0, fact_rows 13, paid_rows 10
+
+== Privacy ==
+  dropped_fields ['ip_address', 'advertising_id', 'precise_location']
+  ip_kept False, token_example 9ac7f3add8a40455
+  retention_days {'raw': 90, 'curated': 400, 'aggregate': 2555}
+
+== Deletion propagation ==
+  removed {'raw': 2, 'curated': 2, 'aggregate': 1}
+  remaining_matches 0, verified_empty True
+
+== Protected six month backfill ==
+  2026-07 rebuild_in_shadow writes_to_live False
+  2026-08 rebuild_in_shadow writes_to_live False
+  2026-09 rebuild_in_shadow writes_to_live False
+  2026-10 rebuild_in_shadow writes_to_live False
+  2026-11 hold_for_finance writes_to_live False
+  2026-12 hold_for_finance writes_to_live False
+  rule: shadow rebuild, compare, swap only open periods, closed periods need finance sign off
+
+ALL TESTS PASSED
